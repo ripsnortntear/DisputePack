@@ -61,11 +61,10 @@ function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-[#16181d]">3. Payment Processing</h2>
             <p>
-              When you purchase a clean PDF export ($9 one-time), checkout and billing are handled
-              by our Merchant of Record, <strong>Lemon Squeezy</strong> (and its payment partners,
-              including Stripe). DisputePack does not collect or store your payment card details. We
-              only verify your checkout token or receipt license key so your browser can unlock the
-              unwatermarked PDF download.
+              When you purchase a clean PDF export ($9 one-time), checkout, billing, and tax
+              handling are processed securely by <strong>Stripe</strong>. DisputePack does not
+              collect or store your payment card details. We only verify your Stripe Checkout
+              session status so your browser can unlock the unwatermarked PDF download.
             </p>
           </section>
 

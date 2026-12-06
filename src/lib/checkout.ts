@@ -1,229 +1,154 @@
-// Server functions for Lemon Squeezy $9 checkout and order/license verification.
-// Zero user dispute data is ever sent to these endpoints — only checkout/order verification.
+// Server functions for $9 Stripe Checkout (primary) and order verification.
+// Zero user dispute data is ever sent to these endpoints — only checkout/payment verification.
 
 import { createServerFn } from "@tanstack/react-start";
-import crypto from "node:crypto";
+
+const STRIPE_API = "https://api.stripe.com/v1";
 
 export type CheckoutConfig = {
   configured: boolean;
-  mode: "api" | "link" | "unconfigured";
+  provider: "stripe" | "unconfigured";
+  mode: "live" | "test" | "none";
   priceLabel: string;
 };
 
 export const getCheckoutConfig = createServerFn({ method: "GET" }).handler(
   async (): Promise<CheckoutConfig> => {
-    const hasApi = Boolean(
-      process.env.LEMONSQUEEZY_API_KEY &&
-        process.env.LEMONSQUEEZY_STORE_ID &&
-        process.env.LEMONSQUEEZY_VARIANT_ID,
-    );
-    const hasLink = Boolean(process.env.LEMONSQUEEZY_CHECKOUT_URL);
-
+    const key = process.env.STRIPE_SECRET_KEY?.trim() || "";
+    if (key.startsWith("sk_live_") || key.startsWith("sk_test_") || key.startsWith("rk_")) {
+      return {
+        configured: true,
+        provider: "stripe",
+        mode: key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test",
+        priceLabel: "$9",
+      };
+    }
     return {
-      configured: hasApi || hasLink,
-      mode: hasApi ? "api" : hasLink ? "link" : "unconfigured",
+      configured: false,
+      provider: "unconfigured",
+      mode: "none",
       priceLabel: "$9",
     };
   },
 );
 
-export const createLemonCheckout = createServerFn({ method: "POST" })
+export const createCheckoutSession = createServerFn({ method: "POST" })
   .inputValidator((data: { origin: string }) => ({
     origin: typeof data?.origin === "string" ? data.origin : "https://disputepack.org",
   }))
   .handler(async ({ data }): Promise<{ ok: true; url: string } | { ok: false; error: string }> => {
-    const apiKey = process.env.LEMONSQUEEZY_API_KEY;
-    const storeId = process.env.LEMONSQUEEZY_STORE_ID;
-    const variantId = process.env.LEMONSQUEEZY_VARIANT_ID;
-    const staticUrl = process.env.LEMONSQUEEZY_CHECKOUT_URL;
+    const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return {
+        ok: false,
+        error:
+          "Checkout is being finalized. You can download the free preview PDF in the meantime.",
+      };
+    }
 
-    // Validate origin to avoid open redirect abuse
     const safeOrigin = /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(data.origin)
       ? data.origin
       : process.env.PUBLIC_SITE_URL || "https://disputepack.org";
 
-    if (apiKey && storeId && variantId) {
-      const packToken = crypto.randomBytes(16).toString("hex");
-      const redirectUrl = `${safeOrigin}/build?unlock=${packToken}`;
+    const priceId = process.env.STRIPE_PRICE_ID?.trim();
+    const params = new URLSearchParams();
+    params.set("mode", "payment");
+    params.set("success_url", `${safeOrigin}/build?session_id={CHECKOUT_SESSION_ID}`);
+    params.set("cancel_url", `${safeOrigin}/build?step=4`);
+    params.set("billing_address_collection", "auto");
+    params.set("allow_promotion_codes", "true");
+    params.set("line_items[0][quantity]", "1");
 
-      try {
-        const res = await fetch("https://api.lemonsqueezy.com/v1/checkouts", {
-          method: "POST",
-          headers: {
-            Accept: "application/vnd.api+json",
-            "Content-Type": "application/vnd.api+json",
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            data: {
-              type: "checkouts",
-              attributes: {
-                product_options: {
-                  redirect_url: redirectUrl,
-                  receipt_button_text: "Return to download clean PDF",
-                  receipt_link_url: redirectUrl,
-                },
-                checkout_options: {
-                  embed: false,
-                  media: false,
-                  logo: true,
-                  button_color: "#b4522a",
-                },
-                checkout_data: {
-                  custom: {
-                    pack_token: packToken,
-                  },
-                },
-              },
-              relationships: {
-                store: {
-                  data: { type: "stores", id: String(storeId) },
-                },
-                variant: {
-                  data: { type: "variants", id: String(variantId) },
-                },
-              },
-            },
-          }),
-        });
-
-        if (!res.ok) {
-          return {
-            ok: false,
-            error: "Checkout provider returned an error. Please try again in a moment.",
-          };
-        }
-
-        const json = (await res.json()) as {
-          data?: { attributes?: { url?: string } };
-        };
-        const checkoutUrl = json?.data?.attributes?.url;
-        if (!checkoutUrl) {
-          return { ok: false, error: "Could not create checkout URL." };
-        }
-        return { ok: true, url: checkoutUrl };
-      } catch {
-        return { ok: false, error: "Network error connecting to checkout." };
-      }
-    }
-
-    if (staticUrl) {
-      return { ok: true, url: staticUrl };
-    }
-
-    return {
-      ok: false,
-      error:
-        "Checkout is being finalized while our payment account is verified. You can download the free preview PDF in the meantime.",
-    };
-  });
-
-export const verifyUnlockToken = createServerFn({ method: "POST" })
-  .inputValidator((data: { token: string }) => ({
-    token: typeof data?.token === "string" ? data.token.trim() : "",
-  }))
-  .handler(async ({ data }): Promise<{ unlocked: boolean; message?: string }> => {
-    if (!data.token || data.token.length < 8) {
-      return { unlocked: false, message: "Invalid unlock token." };
-    }
-
-    const apiKey = process.env.LEMONSQUEEZY_API_KEY;
-    const storeId = process.env.LEMONSQUEEZY_STORE_ID;
-    if (!apiKey || !storeId) {
-      return { unlocked: false, message: "Checkout verification is not configured yet." };
+    if (priceId) {
+      params.set("line_items[0][price]", priceId);
+    } else {
+      params.set("line_items[0][price_data][currency]", "usd");
+      params.set("line_items[0][price_data][unit_amount]", "900");
+      params.set(
+        "line_items[0][price_data][product_data][name]",
+        "DisputePack — Clean PDF Export",
+      );
+      params.set(
+        "line_items[0][price_data][product_data][description]",
+        "One-time unlock for your watermark-free, bank-ready chargeback evidence PDF.",
+      );
+      // Required for Stripe Managed Payments (Merchant of Record): Electronically Supplied Services
+      params.set(
+        "line_items[0][price_data][product_data][tax_code]",
+        process.env.STRIPE_TAX_CODE?.trim() || "txcd_10000000",
+      );
     }
 
     try {
-      // Check recent paid orders for this store matching custom pack_token
-      const url = `https://api.lemonsqueezy.com/v1/orders?filter[store_id]=${encodeURIComponent(
-        storeId,
-      )}&page[size]=25`;
-      const res = await fetch(url, {
-        headers: {
-          Accept: "application/vnd.api+json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-      });
-      if (!res.ok) {
-        return { unlocked: false, message: "Could not verify payment right now." };
-      }
-
-      const json = (await res.json()) as {
-        data?: Array<{
-          attributes?: {
-            status?: string;
-            first_order_item?: { variant_id?: number };
-          };
-        }>;
-        meta?: {
-          custom_data?: { pack_token?: string };
-        };
-      };
-
-      // Also check individual order custom_data if present in Lemon Squeezy order payload
-      const orders = json?.data ?? [];
-      for (const order of orders) {
-        const attrs = order.attributes as
-          | {
-              status?: string;
-              custom_data?: { pack_token?: string };
-            }
-          | undefined;
-        if (attrs?.status === "paid" && attrs?.custom_data?.pack_token === data.token) {
-          return { unlocked: true };
-        }
-      }
-
-      return {
-        unlocked: false,
-        message:
-          "Payment is still confirming. Wait a few seconds and click Retry, or enter your receipt license key below.",
-      };
-    } catch {
-      return { unlocked: false, message: "Network error verifying payment." };
-    }
-  });
-
-export const verifyLicenseKey = createServerFn({ method: "POST" })
-  .inputValidator((data: { licenseKey: string }) => ({
-    licenseKey: typeof data?.licenseKey === "string" ? data.licenseKey.trim() : "",
-  }))
-  .handler(async ({ data }): Promise<{ unlocked: boolean; message?: string }> => {
-    if (!data.licenseKey || data.licenseKey.length < 6) {
-      return { unlocked: false, message: "Please enter a valid license key from your receipt." };
-    }
-
-    try {
-      const res = await fetch("https://api.lemonsqueezy.com/v1/licenses/validate", {
+      const res = await fetch(`${STRIPE_API}/checkout/sessions`, {
         method: "POST",
         headers: {
-          Accept: "application/json",
+          Authorization: `Bearer ${secretKey}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
-        body: new URLSearchParams({
-          license_key: data.licenseKey,
-        }),
+        body: params,
       });
 
       const json = (await res.json()) as {
-        valid?: boolean;
-        error?: string | null;
-        meta?: { store_id?: number };
+        url?: string;
+        error?: { message?: string };
       };
 
-      const expectedStoreId = process.env.LEMONSQUEEZY_STORE_ID;
-      if (json.valid) {
-        if (expectedStoreId && json.meta?.store_id && String(json.meta.store_id) !== expectedStoreId) {
-          return { unlocked: false, message: "That license key is not for DisputePack." };
-        }
+      if (!res.ok || !json.url) {
+        return {
+          ok: false,
+          error: json.error?.message || "Could not start Stripe checkout. Please try again.",
+        };
+      }
+
+      return { ok: true, url: json.url };
+    } catch {
+      return { ok: false, error: "Network error connecting to Stripe checkout." };
+    }
+  });
+
+export const verifyStripeSession = createServerFn({ method: "POST" })
+  .inputValidator((data: { sessionId: string }) => ({
+    sessionId: typeof data?.sessionId === "string" ? data.sessionId.trim() : "",
+  }))
+  .handler(async ({ data }): Promise<{ unlocked: boolean; message?: string }> => {
+    const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
+    if (!secretKey) {
+      return { unlocked: false, message: "Checkout verification is not configured." };
+    }
+    if (!/^cs_(test|live)_[A-Za-z0-9_]+$/.test(data.sessionId)) {
+      return { unlocked: false, message: "Invalid checkout session ID." };
+    }
+
+    try {
+      const res = await fetch(
+        `${STRIPE_API}/checkout/sessions/${encodeURIComponent(data.sessionId)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${secretKey}`,
+          },
+        },
+      );
+
+      if (!res.ok) {
+        return { unlocked: false, message: "Could not verify payment session right now." };
+      }
+
+      const json = (await res.json()) as {
+        payment_status?: string;
+        status?: string;
+      };
+
+      if (json.payment_status === "paid") {
         return { unlocked: true };
       }
 
       return {
         unlocked: false,
-        message: json.error || "License key could not be validated. Check your receipt email.",
+        message:
+          "Payment has not completed yet. If you just paid, wait a few seconds and refresh this page.",
       };
     } catch {
-      return { unlocked: false, message: "Network error validating license key." };
+      return { unlocked: false, message: "Network error verifying payment." };
     }
   });

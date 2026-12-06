@@ -3,11 +3,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PacketPreview } from "~/components/PacketPreview";
-import {
-  createLemonCheckout,
-  verifyLicenseKey,
-  verifyUnlockToken,
-} from "~/lib/checkout";
+import { createCheckoutSession, verifyStripeSession } from "~/lib/checkout";
 import {
   clearAllDraftData,
   deleteExhibitBlob,
@@ -38,13 +34,19 @@ import { generatePacketPdf, triggerPdfDownload } from "~/lib/pdf";
 const VALID_TYPE_IDS = new Set<string>(DISPUTE_TYPES.map((t) => t.id));
 
 export const Route = createFileRoute("/build")({
-  validateSearch: (search: Record<string, unknown>): { type?: DisputeTypeId; unlock?: string } => {
-    const out: { type?: DisputeTypeId; unlock?: string } = {};
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { type?: DisputeTypeId; session_id?: string; step?: number } => {
+    const out: { type?: DisputeTypeId; session_id?: string; step?: number } = {};
     if (typeof search.type === "string" && VALID_TYPE_IDS.has(search.type)) {
       out.type = search.type as DisputeTypeId;
     }
-    if (typeof search.unlock === "string" && search.unlock.trim()) {
-      out.unlock = search.unlock.trim();
+    if (typeof search.session_id === "string" && search.session_id.trim()) {
+      out.session_id = search.session_id.trim();
+    }
+    const stepNum = Number(search.step);
+    if (stepNum === 1 || stepNum === 2 || stepNum === 3 || stepNum === 4) {
+      out.step = stepNum;
     }
     return out;
   },
@@ -124,7 +126,7 @@ function Build() {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
-  // Export & Lemon Squeezy unlock state
+  // Export & Stripe unlock state
   const [unlocked, setUnlocked] = useState(false);
   const [busyAction, setBusyAction] = useState<"preview" | "checkout" | "clean" | "verify" | null>(
     null,
@@ -132,9 +134,7 @@ function Build() {
   const [statusMsg, setStatusMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(
     null,
   );
-  const [showLicenseBox, setShowLicenseBox] = useState(false);
-  const [licenseInput, setLicenseInput] = useState("");
-  const verifiedTokenRef = useRef<string | null>(null);
+  const verifiedSessionRef = useRef<string | null>(null);
 
   // Restore saved local draft on first mount (keeps work safe across refresh & checkout redirect)
   useEffect(() => {
@@ -148,7 +148,7 @@ function Build() {
         setSender(restored.draft.sender);
         setEvents(restored.draft.events);
         setShots(restored.shots);
-        if (search.unlock) {
+        if (search.session_id || search.step === 4) {
           setStep(4);
         } else if (restored.draft.step && (search.type || restored.draft.type)) {
           setStep(restored.draft.step);
@@ -161,7 +161,7 @@ function Build() {
     return () => {
       active = false;
     };
-  }, [search.type, search.unlock]);
+  }, [search.type, search.session_id, search.step]);
 
   // Persist local draft fields whenever they change
   useEffect(() => {
@@ -176,17 +176,17 @@ function Build() {
     });
   }, [hydrated, step, type, basics, sender, events, shots]);
 
-  // Auto-verify Lemon Squeezy unlock token when returning from checkout
+  // Auto-verify Stripe Checkout session when returning from payment
   useEffect(() => {
-    const token = search.unlock;
-    if (!token || verifiedTokenRef.current === token) return;
-    verifiedTokenRef.current = token;
+    const sid = search.session_id;
+    if (!sid || verifiedSessionRef.current === sid) return;
+    verifiedSessionRef.current = sid;
     setStep(4);
     setBusyAction("verify");
     setStatusMsg({ tone: "info", text: "Confirming your payment…" });
 
     void (async () => {
-      const res = await verifyUnlockToken({ data: { token } });
+      const res = await verifyStripeSession({ data: { sessionId: sid } });
       setBusyAction(null);
       if (res.unlocked) {
         setUnlocked(true);
@@ -195,14 +195,13 @@ function Build() {
           text: "Payment confirmed. Your clean, unwatermarked PDF is unlocked and ready to download.",
         });
       } else {
-        setShowLicenseBox(true);
         setStatusMsg({
           tone: "error",
           text: res.message ?? "Could not confirm payment automatically.",
         });
       }
     })();
-  }, [search.unlock]);
+  }, [search.session_id]);
 
   const selectedType = DISPUTE_TYPES.find((t) => t.id === type) ?? null;
   const basis = legalBasis(basics.rail);
@@ -331,7 +330,7 @@ function Build() {
     setBusyAction("checkout");
     setStatusMsg(null);
     try {
-      const res = await createLemonCheckout({
+      const res = await createCheckoutSession({
         data: { origin: window.location.origin },
       });
       if (res.ok) {
@@ -345,31 +344,6 @@ function Build() {
         tone: "error",
         text: "Could not reach checkout right now. Please try again.",
       });
-      setBusyAction(null);
-    }
-  };
-
-  const handleVerifyLicense = async () => {
-    setBusyAction("verify");
-    setStatusMsg(null);
-    try {
-      const res = await verifyLicenseKey({ data: { licenseKey: licenseInput } });
-      if (res.unlocked) {
-        setUnlocked(true);
-        setShowLicenseBox(false);
-        setStatusMsg({
-          tone: "ok",
-          text: "License verified. Your clean, unwatermarked PDF is unlocked.",
-        });
-      } else {
-        setStatusMsg({
-          tone: "error",
-          text: res.message ?? "Invalid license key.",
-        });
-      }
-    } catch {
-      setStatusMsg({ tone: "error", text: "Could not verify license key right now." });
-    } finally {
       setBusyAction(null);
     }
   };
@@ -984,39 +958,9 @@ function Build() {
                   ) : !unlocked ? (
                     <p className="mt-3 text-xs leading-relaxed text-[#6b6a66]">
                       Your draft and screenshots stay saved in this browser while you complete the
-                      one-time $9 checkout.
+                      one-time $9 Stripe checkout.
                     </p>
                   ) : null}
-
-                  {!unlocked && (
-                    <div className="mt-4 border-t border-[#f0ece4] pt-3">
-                      <button
-                        type="button"
-                        onClick={() => setShowLicenseBox((v) => !v)}
-                        className="text-xs font-medium text-[#6b6a66] underline underline-offset-4 hover:text-[#16181d]"
-                      >
-                        Already paid? Enter receipt license key
-                      </button>
-                      {showLicenseBox && (
-                        <div className="mt-2.5 space-y-2">
-                          <input
-                            className={inputCls}
-                            value={licenseInput}
-                            onChange={(e) => setLicenseInput(e.target.value)}
-                            placeholder="Paste license key from receipt"
-                          />
-                          <button
-                            type="button"
-                            disabled={busyAction !== null || !licenseInput.trim()}
-                            onClick={() => void handleVerifyLicense()}
-                            className="w-full rounded-full bg-[#16181d] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#2c3038] disabled:opacity-40"
-                          >
-                            {busyAction === "verify" ? "Verifying…" : "Unlock clean PDF"}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
 
                   <div className="mt-5 border-t border-[#f0ece4] pt-4 text-xs leading-relaxed text-[#8b8880]">
                     <p>

@@ -73,8 +73,8 @@ function TermsPage() {
             <p>
               Building and previewing your packet (including downloading a watermarked preview PDF)
               is free. Unlocking the clean, unwatermarked PDF costs a one-time fee of $9 USD,
-              processed by our Merchant of Record, Lemon Squeezy. If you experience a technical
-              issue that prevents you from downloading your clean PDF, email{" "}
+              processed by Stripe. If you experience a technical issue that prevents you from
+              downloading your clean PDF, email{" "}
               <a
                 href="mailto:contact@disputepack.org"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
