@@ -245,8 +245,8 @@ function Home() {
             <Link to="/terms" className="hover:text-[#16181d]">
               Terms
             </Link>
-            <a href="mailto:support@disputepack.org" className="hover:text-[#16181d]">
-              support@disputepack.org
+            <a href="mailto:contact@disputepack.org" className="hover:text-[#16181d]">
+              contact@disputepack.org
             </a>
           </div>
         </div>
