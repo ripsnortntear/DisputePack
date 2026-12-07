@@ -33,33 +33,33 @@ const FAQS = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "DisputePack — Turn messy screenshots into one bank-ready chargeback PDF" },
+      { title: "DisputePack — Bank-Ready Chargeback PDF Packets ($9)" },
       {
         name: "description",
         content:
-          "Build a formal credit card, debit card, or PayPal chargeback dispute packet in 2 minutes: FCBA or Reg E cover letter, chronological timeline, exhibit index, and numbered exhibits. 100% private in your browser.",
+          "Turn messy receipts and screenshots into one bank-ready FCBA chargeback PDF in 2 minutes. One-time $9 — 100% private, nothing leaves your browser.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "DisputePack" },
       { property: "og:url", content: "https://disputepack.org/" },
       {
         property: "og:title",
-        content: "DisputePack — Turn messy screenshots into one bank-ready chargeback PDF",
+        content: "DisputePack — Bank-Ready Chargeback PDF Packets ($9)",
       },
       {
         property: "og:description",
         content:
-          "Organize receipts, timelines, and screenshots into one bank-ready FCBA/Reg E dispute PDF in 2 minutes. Nothing leaves your browser.",
+          "Turn messy receipts and screenshots into one bank-ready FCBA chargeback PDF in 2 minutes. One-time $9 — 100% private, nothing leaves your browser.",
       },
       { name: "twitter:card", content: "summary" },
       {
         name: "twitter:title",
-        content: "DisputePack — Bank-Ready Chargeback Evidence Packet Builder",
+        content: "DisputePack — Bank-Ready Chargeback PDF Packets ($9)",
       },
       {
         name: "twitter:description",
         content:
-          "Turn messy screenshots into one bank-ready chargeback PDF with an FCBA cover letter, timeline, exhibit index, and numbered exhibits. 100% browser-local.",
+          "Turn messy receipts and screenshots into one bank-ready FCBA chargeback PDF in 2 minutes. One-time $9 — 100% private, nothing leaves your browser.",
       },
     ],
     links: [{ rel: "canonical", href: "https://disputepack.org/" }],
