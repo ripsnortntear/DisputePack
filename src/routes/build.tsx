@@ -864,8 +864,9 @@ function Build() {
               <div>
                 <h1 className="text-3xl font-semibold tracking-tight">Packet preview</h1>
                 <p className="mt-2 max-w-xl text-[#54565c]">
-                  Exactly what your bank will receive — cover letter, timeline, exhibits. The
-                  watermark comes off only in the paid download.
+                  {unlocked
+                    ? "Your clean, bank-ready packet is unlocked — cover letter, timeline, exhibit index, and exhibits."
+                    : "Verify your details and exhibit index below. The full letter text, remaining timeline rows, and exhibit pages unlock in your clean $9 PDF."}
                 </p>
               </div>
               <button
@@ -918,18 +919,7 @@ function Build() {
                         ? "Building clean PDF…"
                         : unlocked
                           ? "Download clean PDF (unlocked)"
-                          : "Download clean PDF — $9"}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={busyAction !== null}
-                    onClick={() => void handleDownloadPdf(true)}
-                    className="mt-2.5 w-full rounded-full border border-[#e0dcd4] bg-white px-4 py-2.5 text-sm font-medium text-[#3c3f45] transition hover:border-[#c9c2b5] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {busyAction === "preview"
-                      ? "Building preview PDF…"
-                      : "Download preview PDF (free)"}
+                          : "Unlock & download clean PDF — $9"}
                   </button>
 
                   {statusMsg && (
@@ -970,7 +960,7 @@ function Build() {
                     <p className="mt-2">
                       {unlocked
                         ? "Clean PDF unlocked — no watermark, compressed to fit bank upload limits."
-                        : "Free preview PDF includes a diagonal “PREVIEW — NOT FOR SUBMISSION” watermark."}
+                        : "Preview is partially redacted until unlocked. Your paid PDF is clean, unwatermarked, and compressed under 8 MB."}
                     </p>
                   </div>
                 </div>

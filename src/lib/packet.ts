@@ -5,7 +5,9 @@ export type DisputeTypeId =
   | "not-as-described"
   | "cancelled-subscription"
   | "double-charge"
-  | "service-not-rendered";
+  | "service-not-rendered"
+  | "travel-refund"
+  | "warranty-denial";
 
 export type Rail = "credit" | "debit" | "paypal" | "cashapp" | "venmo";
 
@@ -119,6 +121,32 @@ export const DISPUTE_TYPES: DisputeType[] = [
       "Service was never performed",
       "Asked for a refund",
       "No refund received",
+    ],
+  },
+  {
+    id: "travel-refund",
+    label: "Cancelled flight / travel refund",
+    blurb: "Your flight or trip was cancelled or significantly changed, and they won't refund cash.",
+    chips: [
+      "Booked the flight / trip",
+      "Airline / provider cancelled or changed the itinerary",
+      "Declined travel voucher and requested a cash refund",
+      "Contacted customer care for refund status",
+      "Refund deadline passed with no credit",
+      "Filed DOT / escalation inquiry",
+    ],
+  },
+  {
+    id: "warranty-denial",
+    label: "Warranty claim denied",
+    blurb: "Product failed within the warranty period and the seller or manufacturer refused to honor it.",
+    chips: [
+      "Purchased the product with stated warranty",
+      "Product failed under normal use",
+      "Submitted warranty claim with photos",
+      "Warranty claim was denied or ignored",
+      "Requested repair, replacement, or refund",
+      "Seller refused resolution",
     ],
   },
 ];
@@ -281,6 +309,24 @@ export function disputeStatement(
       );
       sentences.push(
         "I asked the merchant to carry out the work or return my money, and neither has happened.",
+      );
+      break;
+    }
+    case "travel-refund": {
+      sentences.push(
+        `On ${txn || "the date shown on my statement"}, ${merchant} charged my ${bank} account ending ${last4} ${amount} for travel that was cancelled or significantly changed by the provider.`,
+      );
+      sentences.push(
+        "I declined a voucher and requested a full refund to my original payment method, which has not been issued.",
+      );
+      break;
+    }
+    case "warranty-denial": {
+      sentences.push(
+        `On ${txn || "the date shown on my statement"}, ${merchant} charged my ${bank} account ending ${last4} ${amount} for a product that failed within its stated warranty period.`,
+      );
+      sentences.push(
+        "I documented the defect and submitted a timely warranty claim, but the merchant refused to repair, replace, or refund the defective item.",
       );
       break;
     }

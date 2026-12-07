@@ -511,7 +511,93 @@ export async function generatePacketPdf(input: PacketInput): Promise<{
   }
 
   // ---------------------------------------------------------------------------
-  // 3. EXHIBITS (1 per screenshot, auto-compressed to stay under bank 8 MB limits)
+  // 3. EXHIBIT INDEX (When exhibits exist)
+  // ---------------------------------------------------------------------------
+  if (shots.length > 0) {
+    const idxPage = pdf.addPage([PAGE_W, PAGE_H]);
+    let iy = BODY_TOP;
+    idxPage.drawText("EXHIBIT INDEX", {
+      x: MARGIN_X,
+      y: iy,
+      size: 8,
+      font: sansBold,
+      color: MUTED,
+    });
+    iy -= 18;
+
+    const colExW = 68;
+    const colDtW = 86;
+    const colCapW = CONTENT_W - colExW - colDtW - 16;
+
+    idxPage.drawText("EXHIBIT", { x: MARGIN_X, y: iy, size: 7.5, font: sansBold, color: INK });
+    idxPage.drawText("DESCRIPTION", {
+      x: MARGIN_X + colExW + 8,
+      y: iy,
+      size: 7.5,
+      font: sansBold,
+      color: INK,
+    });
+    idxPage.drawText("DATE", {
+      x: MARGIN_X + colExW + 8 + colCapW + 8,
+      y: iy,
+      size: 7.5,
+      font: sansBold,
+      color: INK,
+    });
+    iy -= 6;
+    idxPage.drawLine({
+      start: { x: MARGIN_X, y: iy },
+      end: { x: PAGE_W - MARGIN_X, y: iy },
+      thickness: 0.9,
+      color: INK,
+    });
+    iy -= 14;
+
+    for (let i = 0; i < shots.length; i++) {
+      const s = shots[i];
+      const letter = exhibitLetter(i);
+      const capLines = wrapLines(s.caption.trim() || "Screenshot", serif, 10, colCapW);
+      const rowH = Math.max(1, capLines.length) * 13.5 + 10;
+      if (iy - rowH < BODY_BOTTOM) break;
+
+      idxPage.drawText(`Exhibit ${letter}`, {
+        x: MARGIN_X,
+        y: iy,
+        size: 9.5,
+        font: serifBold,
+        color: INK,
+      });
+      let ly = iy;
+      for (const line of capLines) {
+        idxPage.drawText(line, {
+          x: MARGIN_X + colExW + 8,
+          y: ly,
+          size: 10,
+          font: serif,
+          color: INK,
+        });
+        ly -= 13.5;
+      }
+      idxPage.drawText(safeText(formatDateShort(s.date)), {
+        x: MARGIN_X + colExW + 8 + colCapW + 8,
+        y: iy,
+        size: 9.5,
+        font: serif,
+        color: SUBTLE,
+      });
+      iy -= rowH - 4;
+      idxPage.drawLine({
+        start: { x: MARGIN_X, y: iy + 6 },
+        end: { x: PAGE_W - MARGIN_X, y: iy + 6 },
+        thickness: 0.4,
+        color: RULE,
+      });
+      iy -= 6;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 4. EXHIBITS (1 per screenshot, auto-compressed to stay under bank 8 MB limits)
   // ---------------------------------------------------------------------------
   const maxDim = shots.length > 8 ? 1280 : 1600;
   const quality = shots.length > 8 ? 0.72 : 0.84;

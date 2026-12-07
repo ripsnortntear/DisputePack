@@ -71,10 +71,10 @@ function TermsPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-[#16181d]">4. Pricing &amp; Refunds</h2>
             <p>
-              Building and previewing your packet (including downloading a watermarked preview PDF)
-              is free. Unlocking the clean, unwatermarked PDF costs a one-time fee of $9 USD,
-              processed by Stripe. If you experience a technical issue that prevents you from
-              downloading your clean PDF, email{" "}
+              Building and previewing your packet structure is free. Unlocking and downloading the
+              full, clean, unwatermarked PDF costs a one-time fee of $9 USD, processed by Stripe. If
+              you experience a technical issue that prevents you from downloading your clean PDF,
+              email{" "}
               <a
                 href="mailto:contact@disputepack.org"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
