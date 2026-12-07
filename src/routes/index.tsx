@@ -5,11 +5,54 @@ import type { DisputeTypeId } from "~/lib/packet";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "DisputePack — Turn messy screenshots into one bank-ready PDF" },
+      { title: "DisputePack — Turn messy screenshots into one bank-ready chargeback PDF" },
       {
         name: "description",
         content:
-          "Build a formal chargeback packet in minutes: an FCBA cover letter, a clean timeline and numbered exhibits. Free to build, $9 to download. Nothing leaves your browser.",
+          "Build a formal credit card, debit card, or PayPal chargeback dispute packet in 2 minutes: FCBA or Reg E cover letter, chronological timeline, and numbered exhibits. 100% private in your browser.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "DisputePack" },
+      { property: "og:url", content: "https://disputepack.org/" },
+      {
+        property: "og:title",
+        content: "DisputePack — Turn messy screenshots into one bank-ready chargeback PDF",
+      },
+      {
+        property: "og:description",
+        content:
+          "Organize receipts, timelines, and screenshots into one bank-ready FCBA/Reg E dispute PDF in 2 minutes. Nothing leaves your browser.",
+      },
+      { name: "twitter:card", content: "summary" },
+      {
+        name: "twitter:title",
+        content: "DisputePack — Bank-Ready Chargeback Evidence Packet Builder",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Turn messy screenshots into one bank-ready chargeback PDF with an FCBA cover letter, timeline, and numbered exhibits. 100% browser-local.",
+      },
+    ],
+    links: [{ rel: "canonical", href: "https://disputepack.org/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "DisputePack",
+          url: "https://disputepack.org/",
+          applicationCategory: "FinanceApplication",
+          operatingSystem: "Any",
+          description:
+            "Browser-only consumer chargeback and billing dispute evidence packet PDF builder with FCBA and Regulation E cover letters, timelines, and numbered exhibits.",
+          offers: {
+            "@type": "Offer",
+            price: "9.00",
+            priceCurrency: "USD",
+          },
+        }),
       },
     ],
   }),
