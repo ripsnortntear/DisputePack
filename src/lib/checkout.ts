@@ -53,6 +53,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
     const priceId = process.env.STRIPE_PRICE_ID?.trim();
     const params = new URLSearchParams();
     params.set("mode", "payment");
+    params.set("managed_payments[enabled]", "true");
     params.set("success_url", `${safeOrigin}/build?session_id={CHECKOUT_SESSION_ID}`);
     params.set("cancel_url", `${safeOrigin}/build?step=4`);
     params.set("billing_address_collection", "auto");
@@ -84,6 +85,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         method: "POST",
         headers: {
           Authorization: `Bearer ${secretKey}`,
+          "Stripe-Version": "2026-02-25.preview",
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body: params,
