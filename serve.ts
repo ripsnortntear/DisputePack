@@ -7,6 +7,8 @@
 // publish never collides with an already-running server. Every server on a box
 // runs as the same user (root, or the one unprivileged user of an untrusted
 // box), so the takeover needs no sudo, and an untrusted box has none.
+import path from "node:path";
+
 import handler from "./dist/server/server.js";
 
 // Pinned, NOT read from the environment. The published preview URL
@@ -25,7 +27,7 @@ const HOST = "0.0.0.0";
  * write bytes early (stream) or split into start-then-poll.
  */
 const IDLE_TIMEOUT = 255;
-const CLIENT_DIR = `${import.meta.dir}/dist/client`;
+const CLIENT_DIR = path.resolve(import.meta.dir, "dist", "client");
 
 // Free PORT; the loop waits for the socket to actually release before we bind.
 const freePort =
@@ -46,8 +48,17 @@ const takeOverPort = async (): Promise<void> => {
     async fetch(req) {
       const { pathname } = new URL(req.url);
       if (pathname !== "/") {
-        const file = Bun.file(CLIENT_DIR + pathname);
-        if (await file.exists()) return new Response(file);
+        let decoded: string;
+        try {
+          decoded = decodeURIComponent(pathname);
+        } catch {
+          return new Response("Bad Request", { status: 400 });
+        }
+        const resolved = path.resolve(CLIENT_DIR, `.${decoded}`);
+        if (resolved.startsWith(CLIENT_DIR + path.sep)) {
+          const file = Bun.file(resolved);
+          if (await file.exists()) return new Response(file);
+        }
       }
       // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- the built server entry default-exports a Bun fetch handler, and the dist import is untyped.
       return (handler as { fetch: (r: Request) => Response | Promise<Response> }).fetch(req);

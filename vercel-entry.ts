@@ -47,7 +47,16 @@ export default async function vercelHandler(
   try {
     const webRes = await fetchHandler.fetch(toWebRequest(req));
     res.statusCode = webRes.status;
-    webRes.headers.forEach((value, key) => res.setHeader(key, value));
+    webRes.headers.forEach((value, key) => {
+      if (key.toLowerCase() !== "set-cookie") {
+        res.setHeader(key, value);
+      }
+    });
+    const setCookies =
+      typeof webRes.headers.getSetCookie === "function" ? webRes.headers.getSetCookie() : [];
+    if (setCookies.length > 0) {
+      res.setHeader("set-cookie", setCookies);
+    }
     if (webRes.body) {
       const reader = webRes.body.getReader();
       let chunk = await reader.read();

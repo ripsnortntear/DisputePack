@@ -9,9 +9,10 @@ import { fileURLToPath } from "node:url";
 import handler from "./dist/server/server.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const CLIENT_DIR = path.join(__dirname, "dist", "client");
+const CLIENT_DIR = path.resolve(__dirname, "dist", "client");
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "127.0.0.1";
+const MAX_BODY_BYTES = 1024 * 1024; // 1 MB cap for server function JSON payloads
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -35,9 +36,16 @@ const server = createServer(async (req, res) => {
 
     // Serve static client files first
     if (req.method === "GET" || req.method === "HEAD") {
-      const safeRel = path.normalize(reqUrl.pathname).replace(/^(\.\.(\/|\\|$))+/, "");
-      const filePath = path.join(CLIENT_DIR, safeRel);
-      if (filePath.startsWith(CLIENT_DIR) && safeRel !== "/" && safeRel !== "") {
+      let decodedPathname;
+      try {
+        decodedPathname = decodeURIComponent(reqUrl.pathname);
+      } catch {
+        res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("Bad Request");
+        return;
+      }
+      const filePath = path.resolve(CLIENT_DIR, `.${decodedPathname}`);
+      if (filePath.startsWith(CLIENT_DIR + path.sep) && decodedPathname !== "/") {
         try {
           const info = await stat(filePath);
           if (info.isFile()) {
@@ -45,7 +53,7 @@ const server = createServer(async (req, res) => {
             res.writeHead(200, {
               "Content-Type": MIME[ext] || "application/octet-stream",
               "Content-Length": info.size,
-              "Cache-Control": safeRel.startsWith("/assets/")
+              "Cache-Control": decodedPathname.startsWith("/assets/")
                 ? "public, max-age=31536000, immutable"
                 : "public, max-age=3600",
             });
@@ -53,7 +61,15 @@ const server = createServer(async (req, res) => {
               res.end();
               return;
             }
-            createReadStream(filePath).pipe(res);
+            const stream = createReadStream(filePath);
+            stream.on("error", (streamErr) => {
+              console.error("Static stream error:", streamErr);
+              if (!res.headersSent) {
+                res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+              }
+              res.end();
+            });
+            stream.pipe(res);
             return;
           }
         } catch {
@@ -77,7 +93,16 @@ const server = createServer(async (req, res) => {
     const body = hasBody
       ? await new Promise((resolve, reject) => {
           const chunks = [];
-          req.on("data", (c) => chunks.push(c));
+          let totalBytes = 0;
+          req.on("data", (c) => {
+            totalBytes += c.length;
+            if (totalBytes > MAX_BODY_BYTES) {
+              req.destroy();
+              reject(Object.assign(new Error("Payload Too Large"), { statusCode: 413 }));
+              return;
+            }
+            chunks.push(c);
+          });
           req.on("end", () => resolve(Buffer.concat(chunks)));
           req.on("error", reject);
         })
@@ -92,8 +117,16 @@ const server = createServer(async (req, res) => {
     const webRes = await handler.fetch(webReq);
     const outHeaders = {};
     webRes.headers.forEach((value, key) => {
-      outHeaders[key] = value;
+      if (key.toLowerCase() !== "set-cookie") {
+        outHeaders[key] = value;
+      }
     });
+    const setCookies = typeof webRes.headers.getSetCookie === "function"
+      ? webRes.headers.getSetCookie()
+      : [];
+    if (setCookies.length > 0) {
+      outHeaders["set-cookie"] = setCookies;
+    }
     res.writeHead(webRes.status, outHeaders);
     if (webRes.body) {
       const buf = Buffer.from(await webRes.arrayBuffer());
@@ -102,8 +135,15 @@ const server = createServer(async (req, res) => {
       res.end();
     }
   } catch (err) {
+    if (err && err.statusCode === 413) {
+      res.writeHead(413, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Payload Too Large");
+      return;
+    }
     console.error("Server error:", err);
-    res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    if (!res.headersSent) {
+      res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+    }
     res.end("Internal Server Error");
   }
 });

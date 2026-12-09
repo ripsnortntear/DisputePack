@@ -135,6 +135,17 @@ function Build() {
     null,
   );
   const verifiedSessionRef = useRef<string | null>(null);
+  const shotsRef = useRef<Shot[]>([]);
+  shotsRef.current = shots;
+
+  // Revoke any remaining blob object URLs on unmount to avoid leaking image memory
+  useEffect(() => {
+    return () => {
+      for (const shot of shotsRef.current) {
+        URL.revokeObjectURL(shot.url);
+      }
+    };
+  }, []);
 
   // Restore saved local draft on first mount (keeps work safe across refresh & checkout redirect)
   useEffect(() => {
@@ -271,11 +282,18 @@ function Build() {
 
   const removeShot = (id: string) => {
     void deleteExhibitBlob(id);
-    setShots((prev) => prev.filter((s) => s.id !== id));
+    setShots((prev) => {
+      const removed = prev.find((s) => s.id === id);
+      if (removed) URL.revokeObjectURL(removed.url);
+      return prev.filter((s) => s.id !== id);
+    });
   };
 
   const handleClearDraft = async () => {
     await clearAllDraftData();
+    for (const shot of shotsRef.current) {
+      URL.revokeObjectURL(shot.url);
+    }
     setStep(1);
     setType(null);
     setBasics({

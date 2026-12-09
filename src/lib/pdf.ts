@@ -511,54 +511,65 @@ export async function generatePacketPdf(input: PacketInput): Promise<{
   }
 
   // ---------------------------------------------------------------------------
-  // 3. EXHIBIT INDEX (When exhibits exist)
+  // 3. EXHIBIT INDEX (When exhibits exist; paginates across multiple pages if needed)
   // ---------------------------------------------------------------------------
   if (shots.length > 0) {
-    const idxPage = pdf.addPage([PAGE_W, PAGE_H]);
-    let iy = BODY_TOP;
-    idxPage.drawText("EXHIBIT INDEX", {
-      x: MARGIN_X,
-      y: iy,
-      size: 8,
-      font: sansBold,
-      color: MUTED,
-    });
-    iy -= 18;
-
     const colExW = 68;
     const colDtW = 86;
     const colCapW = CONTENT_W - colExW - colDtW - 16;
 
-    idxPage.drawText("EXHIBIT", { x: MARGIN_X, y: iy, size: 7.5, font: sansBold, color: INK });
-    idxPage.drawText("DESCRIPTION", {
-      x: MARGIN_X + colExW + 8,
-      y: iy,
-      size: 7.5,
-      font: sansBold,
-      color: INK,
-    });
-    idxPage.drawText("DATE", {
-      x: MARGIN_X + colExW + 8 + colCapW + 8,
-      y: iy,
-      size: 7.5,
-      font: sansBold,
-      color: INK,
-    });
-    iy -= 6;
-    idxPage.drawLine({
-      start: { x: MARGIN_X, y: iy },
-      end: { x: PAGE_W - MARGIN_X, y: iy },
-      thickness: 0.9,
-      color: INK,
-    });
-    iy -= 14;
+    let idxPage = pdf.addPage([PAGE_W, PAGE_H]);
+    let idxPart = 1;
+    let iy = BODY_TOP;
+
+    const drawIndexHeader = (page: PDFPage, part: number) => {
+      iy = BODY_TOP;
+      page.drawText(part > 1 ? `EXHIBIT INDEX (CONTINUED — PART ${part})` : "EXHIBIT INDEX", {
+        x: MARGIN_X,
+        y: iy,
+        size: 8,
+        font: sansBold,
+        color: MUTED,
+      });
+      iy -= 18;
+
+      page.drawText("EXHIBIT", { x: MARGIN_X, y: iy, size: 7.5, font: sansBold, color: INK });
+      page.drawText("DESCRIPTION", {
+        x: MARGIN_X + colExW + 8,
+        y: iy,
+        size: 7.5,
+        font: sansBold,
+        color: INK,
+      });
+      page.drawText("DATE", {
+        x: MARGIN_X + colExW + 8 + colCapW + 8,
+        y: iy,
+        size: 7.5,
+        font: sansBold,
+        color: INK,
+      });
+      iy -= 6;
+      page.drawLine({
+        start: { x: MARGIN_X, y: iy },
+        end: { x: PAGE_W - MARGIN_X, y: iy },
+        thickness: 0.9,
+        color: INK,
+      });
+      iy -= 14;
+    };
+
+    drawIndexHeader(idxPage, idxPart);
 
     for (let i = 0; i < shots.length; i++) {
       const s = shots[i];
       const letter = exhibitLetter(i);
       const capLines = wrapLines(s.caption.trim() || "Screenshot", serif, 10, colCapW);
       const rowH = Math.max(1, capLines.length) * 13.5 + 10;
-      if (iy - rowH < BODY_BOTTOM) break;
+      if (iy - rowH < BODY_BOTTOM) {
+        idxPart += 1;
+        idxPage = pdf.addPage([PAGE_W, PAGE_H]);
+        drawIndexHeader(idxPage, idxPart);
+      }
 
       idxPage.drawText(`Exhibit ${letter}`, {
         x: MARGIN_X,

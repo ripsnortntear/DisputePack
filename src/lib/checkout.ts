@@ -33,7 +33,7 @@ export const getCheckoutConfig = createServerFn({ method: "GET" }).handler(
 );
 
 export const createCheckoutSession = createServerFn({ method: "POST" })
-  .inputValidator((data: { origin: string }) => ({
+  .validator((data: { origin: string }) => ({
     origin: typeof data?.origin === "string" ? data.origin : "https://disputepack.org",
   }))
   .handler(async ({ data }): Promise<{ ok: true; url: string } | { ok: false; error: string }> => {
@@ -46,9 +46,18 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       };
     }
 
-    const safeOrigin = /^https?:\/\/[a-zA-Z0-9.-]+(:\d+)?$/.test(data.origin)
-      ? data.origin
-      : process.env.PUBLIC_SITE_URL || "https://disputepack.org";
+    const fallbackOrigin = (process.env.PUBLIC_SITE_URL?.trim() || "https://disputepack.org").replace(
+      /\/+$/,
+      "",
+    );
+    const allowedOrigins = new Set([
+      "https://disputepack.org",
+      "https://www.disputepack.org",
+      fallbackOrigin,
+    ]);
+    const isLocalOrigin = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(data.origin);
+    const safeOrigin =
+      allowedOrigins.has(data.origin) || isLocalOrigin ? data.origin : fallbackOrigin;
 
     const priceId = process.env.STRIPE_PRICE_ID?.trim();
     const params = new URLSearchParams();
@@ -110,7 +119,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
   });
 
 export const verifyStripeSession = createServerFn({ method: "POST" })
-  .inputValidator((data: { sessionId: string }) => ({
+  .validator((data: { sessionId: string }) => ({
     sessionId: typeof data?.sessionId === "string" ? data.sessionId.trim() : "",
   }))
   .handler(async ({ data }): Promise<{ unlocked: boolean; message?: string }> => {

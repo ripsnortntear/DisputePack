@@ -202,7 +202,13 @@ export function isWallet(rail: Rail) {
 }
 
 export function exhibitLetter(index: number) {
-  return String.fromCharCode(65 + index);
+  let n = Math.max(0, Math.floor(index));
+  let label = "";
+  do {
+    label = String.fromCharCode(65 + (n % 26)) + label;
+    n = Math.floor(n / 26) - 1;
+  } while (n >= 0);
+  return label;
 }
 
 export function money(amount: string) {
