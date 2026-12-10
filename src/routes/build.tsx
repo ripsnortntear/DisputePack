@@ -610,7 +610,8 @@ function Build() {
               <h1 className="text-3xl font-semibold tracking-tight">Build your timeline</h1>
               <p className="mt-2 max-w-xl text-[#54565c]">
                 Tap a chip to add it with today's date. Every row is editable — fix dates, reword,
-                delete what doesn't apply.
+                delete what doesn't apply. You’ll upload screenshots on Step 3 next and can link
+                them to these events there.
               </p>
             </div>
 
@@ -666,19 +667,30 @@ function Build() {
                         onChange={(e) => updateEvent(event.id, { text: e.target.value })}
                         placeholder="What happened"
                       />
-                      <select
-                        aria-label={`Evidence for event ${i + 1}`}
-                        className={inputCls}
-                        value={event.exhibit}
-                        onChange={(e) => updateEvent(event.id, { exhibit: e.target.value })}
-                      >
-                        <option value="">No exhibit</option>
-                        {shots.map((s, si) => (
-                          <option key={s.id} value={exhibitLetter(si)}>
-                            Exhibit {exhibitLetter(si)}
-                          </option>
-                        ))}
-                      </select>
+                      {shots.length > 0 ? (
+                        <select
+                          aria-label={`Evidence for event ${i + 1}`}
+                          className={inputCls}
+                          value={event.exhibit}
+                          onChange={(e) => updateEvent(event.id, { exhibit: e.target.value })}
+                        >
+                          <option value="">No exhibit</option>
+                          {shots.map((s, si) => (
+                            <option key={s.id} value={exhibitLetter(si)}>
+                              Exhibit {exhibitLetter(si)}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setStep(3)}
+                          className="rounded-lg border border-dashed border-[#ddd8ce] px-2.5 py-2 text-left text-xs text-[#8b8880] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+                          title="Upload screenshots on Step 3 to link an exhibit"
+                        >
+                          Link in Step 3 →
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setEvents((prev) => prev.filter((e) => e.id !== event.id))}
@@ -817,6 +829,39 @@ function Build() {
                             }
                           />
                         </Field>
+                        {events.length > 0 && (
+                          <div className="sm:col-span-2">
+                            <Field
+                              label={`Link Exhibit ${exhibitLetter(i)} to a timeline event (optional)`}
+                            >
+                              <select
+                                className={inputCls}
+                                value={
+                                  events.find((ev) => ev.exhibit === exhibitLetter(i))?.id ?? ""
+                                }
+                                onChange={(e) => {
+                                  const targetId = e.target.value;
+                                  const letter = exhibitLetter(i);
+                                  setEvents((prev) =>
+                                    prev.map((ev) => {
+                                      if (ev.id === targetId) return { ...ev, exhibit: letter };
+                                      if (ev.exhibit === letter) return { ...ev, exhibit: "" };
+                                      return ev;
+                                    }),
+                                  );
+                                }}
+                              >
+                                <option value="">Not linked to a specific timeline row</option>
+                                {events.map((ev, ei) => (
+                                  <option key={ev.id} value={ev.id}>
+                                    {ev.date ? `${ev.date} — ` : ""}
+                                    {ev.text.trim() || `Event ${ei + 1}`}
+                                  </option>
+                                ))}
+                              </select>
+                            </Field>
+                          </div>
+                        )}
                         <div className="flex items-end gap-2 sm:col-span-2">
                           <button
                             type="button"
