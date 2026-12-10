@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { GUIDE_LIST } from "~/lib/guides";
 import type { DisputeTypeId } from "~/lib/packet";
 
 const FAQS = [
@@ -583,6 +584,26 @@ function Home() {
             </div>
           ))}
         </dl>
+      </section>
+
+      {/* Dispute Guides (Internal SEO links) */}
+      <section className="border-t border-[#e2ded6] bg-white">
+        <div className="mx-auto max-w-5xl px-6 py-10">
+          <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
+            Dispute guides by bank &amp; situation
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {GUIDE_LIST.map((g) => (
+              <Link
+                key={g.slug}
+                to={`/${g.slug}`}
+                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#3c3f45] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+              >
+                {g.navLabel}
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
 
       <footer className="border-t border-[#e2ded6]">

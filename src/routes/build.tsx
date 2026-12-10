@@ -32,15 +32,28 @@ import {
 import { generatePacketPdf, triggerPdfDownload } from "~/lib/pdf";
 
 const VALID_TYPE_IDS = new Set<string>(DISPUTE_TYPES.map((t) => t.id));
+const VALID_RAILS = new Set<string>(RAILS.map((r) => r.id));
 
 export const Route = createFileRoute("/build")({
   loader: () => getCheckoutConfig(),
   validateSearch: (
     search: Record<string, unknown>,
-  ): { type?: DisputeTypeId; session_id?: string; step?: number } => {
-    const out: { type?: DisputeTypeId; session_id?: string; step?: number } = {};
+  ): { type?: DisputeTypeId; bank?: string; rail?: Rail; session_id?: string; step?: number } => {
+    const out: {
+      type?: DisputeTypeId;
+      bank?: string;
+      rail?: Rail;
+      session_id?: string;
+      step?: number;
+    } = {};
     if (typeof search.type === "string" && VALID_TYPE_IDS.has(search.type)) {
       out.type = search.type as DisputeTypeId;
+    }
+    if (typeof search.bank === "string" && search.bank.trim()) {
+      out.bank = search.bank.trim().slice(0, 60);
+    }
+    if (typeof search.rail === "string" && VALID_RAILS.has(search.rail)) {
+      out.rail = search.rail as Rail;
     }
     if (typeof search.session_id === "string" && search.session_id.trim()) {
       out.session_id = search.session_id.trim();
@@ -110,10 +123,10 @@ function Build() {
     merchant: "",
     amount: "",
     txnDate: "",
-    bank: "",
+    bank: search.bank ?? "",
     last4: "",
     reference: "",
-    rail: "credit",
+    rail: search.rail ?? "credit",
   });
   const [sender, setSender] = useState<Sender>({
     name: "",
@@ -157,7 +170,11 @@ function Build() {
       if (!active) return;
       if (restored) {
         setType(search.type ?? restored.draft.type);
-        setBasics(restored.draft.basics);
+        setBasics({
+          ...restored.draft.basics,
+          bank: search.bank ?? restored.draft.basics.bank,
+          rail: search.rail ?? restored.draft.basics.rail,
+        });
         setSender(restored.draft.sender);
         setEvents(restored.draft.events);
         setShots(restored.shots);
@@ -166,15 +183,22 @@ function Build() {
         } else if (restored.draft.step && (search.type || restored.draft.type)) {
           setStep(restored.draft.step);
         }
-      } else if (search.type) {
-        setType(search.type);
+      } else {
+        if (search.type) setType(search.type);
+        if (search.bank || search.rail) {
+          setBasics((prev) => ({
+            ...prev,
+            bank: search.bank ?? prev.bank,
+            rail: search.rail ?? prev.rail,
+          }));
+        }
       }
       setHydrated(true);
     })();
     return () => {
       active = false;
     };
-  }, [search.type, search.session_id, search.step]);
+  }, [search.type, search.bank, search.rail, search.session_id, search.step]);
 
   // Persist local draft fields whenever they change
   useEffect(() => {
@@ -918,8 +942,11 @@ function Build() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="overflow-x-auto rounded-xl border border-[#e6e2da] bg-[#efede8] p-4 sm:p-6">
-                <div className="mx-auto w-fit">
+              <div className="overflow-x-auto rounded-xl border border-[#e6e2da] bg-[#efede8] p-3 sm:p-6">
+                <p className="mb-2 text-center text-[11px] text-[#7c7a74] sm:hidden">
+                  Pinch or scroll sideways to inspect the full US Letter layout
+                </p>
+                <div className="mx-auto w-fit max-sm:origin-top-left max-sm:[zoom:0.44]">
                   <PacketPreview
                     type={type}
                     basics={basics}
@@ -985,10 +1012,16 @@ function Build() {
                       </ul>
                     </div>
                   ) : !unlocked ? (
-                    <p className="mt-3 text-xs leading-relaxed text-[#6b6a66]">
-                      Your draft and screenshots stay saved in this browser while you complete the
-                      one-time $9 Stripe checkout.
-                    </p>
+                    <div className="mt-3 space-y-2 text-xs leading-relaxed text-[#6b6a66]">
+                      <p className="font-medium text-[#3c3f45]">
+                        Secure Stripe checkout · Apple Pay &amp; Google Pay · 14-day technical
+                        refund guarantee
+                      </p>
+                      <p>
+                        Your draft and screenshots stay in this browser tab while you complete the
+                        one-time $9 checkout.
+                      </p>
+                    </div>
                   ) : null}
 
                   <div className="mt-5 border-t border-[#f0ece4] pt-4 text-xs leading-relaxed text-[#8b8880]">
