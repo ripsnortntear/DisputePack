@@ -50,11 +50,11 @@ function PrivacyPage() {
           <section className="space-y-2">
             <h2 className="text-lg font-semibold text-[#16181d]">2. Temporary Browser Storage</h2>
             <p>
-              While you build a packet, your draft fields and exhibit images are saved locally in
-              your browser&apos;s storage (<code>localStorage</code> and <code>IndexedDB</code>) so
-              you do not lose your work if you refresh the page or complete checkout. You can erase
-              all locally saved data at any time by clicking <strong>Clear data</strong> in the
-              builder header or clearing your browser site data.
+              While you build a packet, your draft fields and exhibit images are held temporarily in
+              your current browser tab (<code>sessionStorage</code> and <code>IndexedDB</code>) so
+              you do not lose your work during Stripe checkout. When you close the tab—or click{" "}
+              <strong>Clear data</strong> in the builder header—your local draft and screenshots are
+              erased.
             </p>
           </section>
 
