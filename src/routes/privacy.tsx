@@ -18,8 +18,8 @@ function PrivacyPage() {
   return (
     <div className="min-h-dvh bg-[#fbfaf8] text-[#16181d]">
       <header className="mx-auto flex max-w-4xl items-center justify-between px-6 py-6">
-        <Link to="/" className="flex items-baseline gap-1 text-lg font-semibold tracking-tight">
-          DisputePack<span className="text-[#b4522a]">.</span>
+        <Link to="/" className="flex items-baseline text-lg font-semibold tracking-tight">
+          DisputePack<span className="text-[#b4522a]">.org</span>
         </Link>
         <Link
           to="/build"

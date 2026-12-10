@@ -372,8 +372,8 @@ function Build() {
     <div className="min-h-dvh bg-[#fbfaf8] text-[#16181d]">
       <header className="sticky top-0 z-20 border-b border-[#e6e2da] bg-[#fbfaf8]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
-          <Link to="/" className="flex items-baseline gap-1 text-lg font-semibold tracking-tight">
-            DisputePack<span className="text-[#b4522a]">.</span>
+          <Link to="/" className="flex items-baseline text-lg font-semibold tracking-tight">
+            DisputePack<span className="text-[#b4522a]">.org</span>
           </Link>
           <nav aria-label="Progress" className="flex flex-wrap items-center gap-1.5 text-xs">
             {STEPS.map((s) => {

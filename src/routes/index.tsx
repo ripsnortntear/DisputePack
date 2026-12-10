@@ -373,9 +373,9 @@ function Home() {
     <div className="min-h-dvh bg-[#fbfaf8] text-[#16181d]">
       {/* Nav */}
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-6">
-        <Link to="/" className="flex items-baseline gap-1 text-lg font-semibold tracking-tight">
+        <Link to="/" className="flex items-baseline text-lg font-semibold tracking-tight">
           DisputePack
-          <span className="text-[#b4522a]">.</span>
+          <span className="text-[#b4522a]">.org</span>
         </Link>
         <div className="flex items-center gap-5">
           <a href="#sample" className="hidden text-sm text-[#54565c] transition hover:text-[#16181d] sm:inline">
