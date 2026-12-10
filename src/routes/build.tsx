@@ -987,11 +987,8 @@ function Build() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="overflow-x-auto rounded-xl border border-[#e6e2da] bg-[#efede8] p-3 sm:p-6">
-                <p className="mb-2 text-center text-[11px] text-[#7c7a74] sm:hidden">
-                  Pinch or scroll sideways to inspect the full US Letter layout
-                </p>
-                <div className="mx-auto w-fit max-sm:origin-top-left max-sm:[zoom:0.44]">
+              <div className="rounded-xl border border-[#e6e2da] bg-[#efede8] p-3 sm:p-6">
+                <div className="mx-auto w-full">
                   <PacketPreview
                     type={type}
                     basics={basics}

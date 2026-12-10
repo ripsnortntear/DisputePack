@@ -22,9 +22,6 @@ type Props = {
   watermarked?: boolean;
 };
 
-const PAGE_W = 816;
-const PAGE_H = 1056;
-
 function Watermark() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden select-none">
@@ -32,7 +29,7 @@ function Watermark() {
         {Array.from({ length: 12 }).map((_, i) => (
           <span
             key={i}
-            className="-rotate-[28deg] font-sans text-[15px] font-bold tracking-[0.12em] whitespace-nowrap text-[#b4522a] opacity-[0.15]"
+            className="-rotate-[28deg] font-sans text-[14px] font-bold tracking-[0.12em] whitespace-nowrap text-[#b4522a] opacity-[0.15]"
           >
             LOCKED PREVIEW — DISPUTEPACK
           </span>
@@ -78,18 +75,12 @@ function Page({
   children: ReactNode;
 }) {
   return (
-    <div
-      className="dp-paper relative shrink-0 overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
-      style={{ width: PAGE_W, minHeight: PAGE_H }}
-    >
-      <div
-        className="flex flex-col px-[86px] py-[64px] font-serif text-[#16181d]"
-        style={{ minHeight: PAGE_H }}
-      >
+    <div className="dp-paper relative w-full max-w-[680px] shrink-0 overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.25)] ring-1 ring-black/5">
+      <div className="flex min-h-[880px] flex-col px-7 py-9 font-serif text-[#16181d] sm:px-14 sm:py-12">
         <div className="mb-5 border-b border-[#d9d5cd] pb-2 font-sans text-[10px] tracking-[0.08em] text-[#7c7a74] uppercase">
           {header}
         </div>
-        <div className="flex-1 text-[14.7px] leading-[1.4]">{children}</div>
+        <div className="flex-1 text-[13.5px] leading-[1.45] sm:text-[14px]">{children}</div>
         <div className="mt-5 border-t border-[#d9d5cd] pt-2 text-center font-sans text-[10px] text-[#7c7a74]">
           Page {pageNo} of {total}
         </div>
