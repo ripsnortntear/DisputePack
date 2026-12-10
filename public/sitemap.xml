@@ -11,6 +11,11 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://www.disputepack.org/dispute-deadline-calculator</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://www.disputepack.org/chase-dispute</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -21,7 +26,42 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.disputepack.org/bank-of-america-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/capital-one-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/wells-fargo-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/citi-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/discover-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.disputepack.org/paypal-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/venmo-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/cash-app-dispute</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -31,7 +71,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.disputepack.org/gym-membership-chargeback</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.disputepack.org/flight-refund</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/contractor-deposit-dispute</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.disputepack.org/airbnb-refund-dispute</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

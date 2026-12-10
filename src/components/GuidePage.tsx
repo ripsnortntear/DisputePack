@@ -130,9 +130,17 @@ export function GuidePage({ guide }: { guide: GuideSpec }) {
         </section>
 
         <section className="mt-14 border-t border-[#e2ded6] pt-8">
-          <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
-            Other dispute guides
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
+              Other dispute guides
+            </p>
+            <Link
+              to="/dispute-deadline-calculator"
+              className="text-xs font-medium text-[#b4522a] underline underline-offset-4 hover:text-[#9c4522]"
+            >
+              Free FCBA / Reg E Deadline Calculator →
+            </Link>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {others.map((other) => (
               <Link

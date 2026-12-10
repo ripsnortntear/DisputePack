@@ -382,6 +382,12 @@ function Home() {
           <a href="#sample" className="hidden text-sm text-[#54565c] transition hover:text-[#16181d] sm:inline">
             Sample packet
           </a>
+          <Link
+            to="/dispute-deadline-calculator"
+            className="hidden text-sm text-[#54565c] transition hover:text-[#16181d] md:inline"
+          >
+            Deadline calculator
+          </Link>
           <a href="#faq" className="hidden text-sm text-[#54565c] transition hover:text-[#16181d] sm:inline">
             FAQ
           </a>
@@ -589,9 +595,17 @@ function Home() {
       {/* Dispute Guides (Internal SEO links) */}
       <section className="border-t border-[#e2ded6] bg-white">
         <div className="mx-auto max-w-5xl px-6 py-10">
-          <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
-            Dispute guides by bank &amp; situation
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
+              Dispute guides by bank &amp; situation
+            </p>
+            <Link
+              to="/dispute-deadline-calculator"
+              className="text-xs font-medium text-[#b4522a] underline underline-offset-4 hover:text-[#9c4522]"
+            >
+              Free FCBA / Reg E Deadline Calculator →
+            </Link>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {GUIDE_LIST.map((g) => (
               <Link
