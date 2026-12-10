@@ -42,7 +42,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       return {
         ok: false,
         error:
-          "Checkout is being finalized. You can download the free preview PDF in the meantime.",
+          "Live checkout is being activated right now. Please check back shortly or email contact@disputepack.org.",
       };
     }
 
