@@ -60,9 +60,14 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       allowedOrigins.has(data.origin) || isLocalOrigin ? data.origin : fallbackOrigin;
 
     const priceId = process.env.STRIPE_PRICE_ID?.trim();
+    const productId = process.env.STRIPE_PRODUCT_ID?.trim();
+    const useManagedPayments = process.env.STRIPE_MANAGED_PAYMENTS === "true";
+
     const params = new URLSearchParams();
     params.set("mode", "payment");
-    params.set("managed_payments[enabled]", "true");
+    if (useManagedPayments) {
+      params.set("managed_payments[enabled]", "true");
+    }
     params.set("success_url", `${safeOrigin}/build?session_id={CHECKOUT_SESSION_ID}`);
     params.set("cancel_url", `${safeOrigin}/build?step=4`);
     params.set("billing_address_collection", "auto");
@@ -71,6 +76,10 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
 
     if (priceId) {
       params.set("line_items[0][price]", priceId);
+    } else if (productId) {
+      params.set("line_items[0][price_data][currency]", "usd");
+      params.set("line_items[0][price_data][unit_amount]", "900");
+      params.set("line_items[0][price_data][product]", productId);
     } else {
       params.set("line_items[0][price_data][currency]", "usd");
       params.set("line_items[0][price_data][unit_amount]", "900");
@@ -82,21 +91,24 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
         "line_items[0][price_data][product_data][description]",
         "One-time unlock for your watermark-free, bank-ready chargeback evidence PDF.",
       );
-      // Required for Stripe Managed Payments (Merchant of Record): Electronically Supplied Services
       params.set(
         "line_items[0][price_data][product_data][tax_code]",
         process.env.STRIPE_TAX_CODE?.trim() || "txcd_10000000",
       );
     }
 
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${secretKey}`,
+      "Content-Type": "application/x-www-form-urlencoded",
+    };
+    if (useManagedPayments) {
+      headers["Stripe-Version"] = "2026-02-25.preview";
+    }
+
     try {
       const res = await fetch(`${STRIPE_API}/checkout/sessions`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${secretKey}`,
-          "Stripe-Version": "2026-02-25.preview",
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
+        headers,
         body: params,
       });
 
