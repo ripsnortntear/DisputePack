@@ -4,7 +4,7 @@ import type { GuideSpec } from "~/lib/guides";
 import { GUIDE_LIST } from "~/lib/guides";
 
 export function guideHead(guide: GuideSpec) {
-  const url = `https://disputepack.org/${guide.slug}`;
+  const url = `https://www.disputepack.org/${guide.slug}`;
   return {
     meta: [
       { title: guide.title },

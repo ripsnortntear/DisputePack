@@ -34,7 +34,7 @@ export const getCheckoutConfig = createServerFn({ method: "GET" }).handler(
 
 export const createCheckoutSession = createServerFn({ method: "POST" })
   .validator((data: { origin: string }) => ({
-    origin: typeof data?.origin === "string" ? data.origin : "https://disputepack.org",
+    origin: typeof data?.origin === "string" ? data.origin : "https://www.disputepack.org",
   }))
   .handler(async ({ data }): Promise<{ ok: true; url: string } | { ok: false; error: string }> => {
     const secretKey = process.env.STRIPE_SECRET_KEY?.trim();
@@ -46,12 +46,12 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       };
     }
 
-    const fallbackOrigin = (process.env.PUBLIC_SITE_URL?.trim() || "https://disputepack.org").replace(
+    const fallbackOrigin = (process.env.PUBLIC_SITE_URL?.trim() || "https://www.disputepack.org").replace(
       /\/+$/,
       "",
     );
     const allowedOrigins = new Set([
-      "https://disputepack.org",
+      "https://www.disputepack.org",
       "https://www.disputepack.org",
       fallbackOrigin,
     ]);

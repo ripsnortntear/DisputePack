@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "DisputePack" },
-      { property: "og:url", content: "https://disputepack.org/" },
+      { property: "og:url", content: "https://www.disputepack.org/" },
       {
         property: "og:title",
         content: "DisputePack — Bank-Ready Chargeback PDF Packets ($9)",
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/")({
           "Turn messy receipts and screenshots into one bank-ready FCBA chargeback PDF in 2 minutes. One-time $9 — 100% private, nothing leaves your browser.",
       },
     ],
-    links: [{ rel: "canonical", href: "https://disputepack.org/" }],
+    links: [{ rel: "canonical", href: "https://www.disputepack.org/" }],
     scripts: [
       {
         type: "application/ld+json",
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "WebApplication",
           name: "DisputePack",
-          url: "https://disputepack.org/",
+          url: "https://www.disputepack.org/",
           applicationCategory: "FinanceApplication",
           operatingSystem: "Any",
           description:
