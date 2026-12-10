@@ -3,6 +3,113 @@
 @layer base {
   html,
   body {
-    @apply bg-white text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+    @apply bg-[#fbfaf8] text-[#16181d] antialiased;
   }
+}
+
+/* Dark mode palette (activated automatically from OS preference or manual toggle via html.dark) */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark,
+html.dark body {
+  background-color: #111317;
+  color: #f3f1ed;
+}
+
+/* Page & surface backgrounds */
+html.dark .bg-\[\#fbfaf8\],
+html.dark .bg-\[\#fbfaf8\]\/95 {
+  background-color: #111317 !important;
+}
+
+html.dark .bg-white:not(.dp-paper):not(.dp-paper *) {
+  background-color: #191c22 !important;
+}
+
+html.dark .bg-\[\#f6f3ee\]:not(.dp-paper *),
+html.dark .hover\:bg-\[\#f6f3ee\]:hover:not(.dp-paper *) {
+  background-color: #21252d !important;
+}
+
+html.dark .bg-\[\#efede8\] {
+  background-color: #0c0e12 !important;
+}
+
+html.dark .bg-\[\#fbf6f3\]:not(.dp-paper *),
+html.dark .bg-\[\#fbf3ee\]:not(.dp-paper *) {
+  background-color: #241a16 !important;
+}
+
+html.dark .bg-\[\#16181d\]:not(.dp-keep-dark):not(.dp-paper *) {
+  background-color: #20242c !important;
+}
+
+html.dark .bg-\[\#d8d4cc\]:not(.dp-paper *) {
+  background-color: #2a2e37 !important;
+}
+
+/* Borders */
+html.dark .border-\[\#e2ded6\]:not(.dp-paper *),
+html.dark .border-\[\#e6e2da\]:not(.dp-paper *),
+html.dark .border-\[\#e0dcd4\]:not(.dp-paper *),
+html.dark .border-\[\#f0ece4\]:not(.dp-paper *),
+html.dark .border-\[\#ddd8ce\]:not(.dp-paper *),
+html.dark .divide-\[\#f0ece4\] > :not(:last-child) {
+  border-color: #2b303a !important;
+}
+
+html.dark .border-\[\#e0c8bc\]:not(.dp-paper *),
+html.dark .border-\[\#e8d5cb\]:not(.dp-paper *) {
+  border-color: #4a3127 !important;
+}
+
+html.dark .border-\[\#16181d\]:not(.dp-paper *) {
+  border-color: #f3f1ed !important;
+}
+
+/* Text hierarchy */
+html.dark .text-\[\#16181d\]:not(.dp-paper):not(.dp-paper *) {
+  color: #f3f1ed !important;
+}
+
+html.dark .text-\[\#3c3f45\]:not(.dp-paper *),
+html.dark .text-\[\#54565c\]:not(.dp-paper *) {
+  color: #c5c3bd !important;
+}
+
+html.dark .text-\[\#6b6a66\]:not(.dp-paper *),
+html.dark .text-\[\#7c7a74\]:not(.dp-paper *),
+html.dark .text-\[\#8b8880\]:not(.dp-paper *),
+html.dark .text-\[\#a5a29b\]:not(.dp-paper *) {
+  color: #96948e !important;
+}
+
+html.dark .hover\:text-\[\#16181d\]:hover:not(.dp-paper *) {
+  color: #ffffff !important;
+}
+
+html.dark .text-\[\#b4522a\]:not(.dp-paper *) {
+  color: #df7448 !important;
+}
+
+/* Form inputs & selects */
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark textarea,
+html.dark select {
+  background-color: #14171c !important;
+  color: #f3f1ed !important;
+  border-color: #323743 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #70747f !important;
+}
+
+/* Keep US Letter document preview sheets crisp white paper */
+.dp-paper {
+  background-color: #ffffff !important;
+  color: #16181d !important;
 }

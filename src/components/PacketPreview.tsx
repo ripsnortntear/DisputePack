@@ -79,7 +79,7 @@ function Page({
 }) {
   return (
     <div
-      className="relative shrink-0 overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
+      className="dp-paper relative shrink-0 overflow-hidden bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.25)] ring-1 ring-black/5"
       style={{ width: PAGE_W, minHeight: PAGE_H }}
     >
       <div

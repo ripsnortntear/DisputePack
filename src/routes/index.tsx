@@ -220,7 +220,7 @@ function SamplePacketShowcase() {
         </div>
 
         <div className="mt-6 rounded-2xl border border-[#e6e2da] bg-[#efede8] p-4 sm:p-8">
-          <div className="mx-auto max-w-2xl rounded-lg bg-white p-6 font-serif text-[#16181d] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.22)] ring-1 ring-black/5 sm:p-10">
+          <div className="dp-paper mx-auto max-w-2xl rounded-lg bg-white p-6 font-serif text-[#16181d] shadow-[0_1px_2px_rgba(0,0,0,0.06),0_16px_40px_-18px_rgba(0,0,0,0.22)] ring-1 ring-black/5 sm:p-10">
             <div className="mb-5 flex items-center justify-between border-b border-[#d9d5cd] pb-2 font-sans text-[10px] tracking-[0.08em] text-[#7c7a74] uppercase">
               <span>Dispute packet — Jordan M. Ellis — Account ending 4821</span>
               <span>Sample</span>
