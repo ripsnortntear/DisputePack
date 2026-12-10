@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PacketPreview } from "~/components/PacketPreview";
-import { createCheckoutSession, verifyStripeSession } from "~/lib/checkout";
+import { createCheckoutSession, getCheckoutConfig, verifyStripeSession } from "~/lib/checkout";
 import {
   clearAllDraftData,
   deleteExhibitBlob,
@@ -34,6 +34,7 @@ import { generatePacketPdf, triggerPdfDownload } from "~/lib/pdf";
 const VALID_TYPE_IDS = new Set<string>(DISPUTE_TYPES.map((t) => t.id));
 
 export const Route = createFileRoute("/build")({
+  loader: () => getCheckoutConfig(),
   validateSearch: (
     search: Record<string, unknown>,
   ): { type?: DisputeTypeId; session_id?: string; step?: number } => {
@@ -101,6 +102,7 @@ function Field({
 }
 
 function Build() {
+  const checkoutConfig = Route.useLoaderData();
   const search = Route.useSearch();
   const [step, setStep] = useState<Step>(1);
   const [type, setType] = useState<DisputeTypeId | null>(search.type ?? null);
@@ -421,6 +423,25 @@ function Build() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-10">
+        {!checkoutConfig.configured && (
+          <div className="mb-8 rounded-xl border border-[#e0c8bc] bg-[#fbf6f3] px-5 py-4 text-sm leading-relaxed text-[#3c3f45]">
+            <p className="font-semibold text-[#16181d]">
+              Heads up — live $9 PDF checkout is finishing verification (1–2 days).
+            </p>
+            <p className="mt-1">
+              You’re welcome to explore the builder and preview how DisputePack works, but final
+              unwatermarked PDF downloads aren’t live just yet. Email{" "}
+              <a
+                href="mailto:contact@disputepack.org?subject=Notify%20me%20when%20DisputePack%20is%20live"
+                className="font-medium text-[#b4522a] underline underline-offset-4"
+              >
+                contact@disputepack.org
+              </a>{" "}
+              and we’ll let you know the minute live checkout switches on.
+            </p>
+          </div>
+        )}
+
         {step === 1 && (
           <section className="space-y-8">
             <div>
