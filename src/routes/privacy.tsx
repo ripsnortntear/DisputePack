@@ -83,10 +83,10 @@ function PrivacyPage() {
             <p>
               Questions about privacy or your order? Email us at{" "}
               <a
-                href="mailto:contact@disputepack.org"
+                href="mailto:support@disputepack.org"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
               >
-                contact@disputepack.org
+                support@disputepack.org
               </a>
               .
             </p>
@@ -103,8 +103,8 @@ function PrivacyPage() {
             <Link to="/terms" className="hover:text-[#16181d]">
               Terms
             </Link>
-            <a href="mailto:contact@disputepack.org" className="hover:text-[#16181d]">
-              contact@disputepack.org
+            <a href="mailto:support@disputepack.org" className="hover:text-[#16181d]">
+              support@disputepack.org
             </a>
           </div>
         </div>

@@ -432,10 +432,10 @@ function Build() {
               You’re welcome to explore the builder and preview how DisputePack works, but final
               unwatermarked PDF downloads aren’t live just yet. Email{" "}
               <a
-                href="mailto:contact@disputepack.org?subject=Notify%20me%20when%20DisputePack%20is%20live"
+                href="mailto:support@disputepack.org?subject=Notify%20me%20when%20DisputePack%20is%20live"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
               >
-                contact@disputepack.org
+                support@disputepack.org
               </a>{" "}
               and we’ll let you know the minute live checkout switches on.
             </p>

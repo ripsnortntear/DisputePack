@@ -42,7 +42,7 @@ export const createCheckoutSession = createServerFn({ method: "POST" })
       return {
         ok: false,
         error:
-          "Live checkout is being activated right now. Please check back shortly or email contact@disputepack.org.",
+          "Live checkout is being activated right now. Please check back shortly or email support@disputepack.org.",
       };
     }
 

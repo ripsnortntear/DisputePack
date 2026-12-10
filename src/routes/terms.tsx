@@ -76,10 +76,10 @@ function TermsPage() {
               you experience a technical issue that prevents you from downloading your clean PDF,
               email{" "}
               <a
-                href="mailto:contact@disputepack.org"
+                href="mailto:support@disputepack.org"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
               >
-                contact@disputepack.org
+                support@disputepack.org
               </a>{" "}
               within 14 days with your order number and we will either resolve it or issue a full
               refund.
@@ -91,10 +91,10 @@ function TermsPage() {
             <p>
               For support or refund requests, contact{" "}
               <a
-                href="mailto:contact@disputepack.org"
+                href="mailto:support@disputepack.org"
                 className="font-medium text-[#b4522a] underline underline-offset-4"
               >
-                contact@disputepack.org
+                support@disputepack.org
               </a>
               .
             </p>
@@ -111,8 +111,8 @@ function TermsPage() {
             <Link to="/privacy" className="hover:text-[#16181d]">
               Privacy
             </Link>
-            <a href="mailto:contact@disputepack.org" className="hover:text-[#16181d]">
-              contact@disputepack.org
+            <a href="mailto:support@disputepack.org" className="hover:text-[#16181d]">
+              support@disputepack.org
             </a>
           </div>
         </div>
