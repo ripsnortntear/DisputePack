@@ -37,9 +37,9 @@ function LaunchBanner() {
   };
 
   return (
-    <div className="bg-[#16181d] px-4 py-2 text-center text-xs text-[#ebe8e2] print:hidden">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-1">
-        <span className="rounded bg-[#b4522a] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white uppercase">
+    <div className="bg-[#16181d] px-4 py-3.5 text-center text-sm text-[#ebe8e2] sm:text-base print:hidden">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+        <span className="rounded-md bg-[#b4522a] px-2.5 py-1 font-mono text-xs font-semibold tracking-wider text-white uppercase">
           Launch offer
         </span>
         <span>
@@ -48,10 +48,10 @@ function LaunchBanner() {
             type="button"
             onClick={() => void handleCopy()}
             title="Copy promo code LAUNCH50"
-            className="inline-flex items-center gap-1 rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white transition hover:bg-white/20"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/30 bg-white/15 px-2.5 py-1 font-mono text-sm font-semibold text-white transition hover:bg-white/25"
           >
             LAUNCH50
-            <span className="font-sans text-[10px] font-normal text-[#d9d5cd]">
+            <span className="font-sans text-xs font-normal text-[#d9d5cd]">
               {copied ? "Copied ✓" : "Copy"}
             </span>
           </button>{" "}
