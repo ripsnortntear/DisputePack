@@ -1,5 +1,5 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import appCss from "~/styles/app.css?url";
 
@@ -23,9 +23,49 @@ export const Route = createRootRoute({
   component: RootComponent,
 });
 
+function LaunchBanner() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText("LAUNCH50");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  return (
+    <div className="bg-[#16181d] px-4 py-2 text-center text-xs text-[#ebe8e2] print:hidden">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-2 gap-y-1">
+        <span className="rounded bg-[#b4522a] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-white uppercase">
+          Launch offer
+        </span>
+        <span>
+          Get 50% off your clean PDF (<strong>$4.50</strong> instead of $9) with code{" "}
+          <button
+            type="button"
+            onClick={() => void handleCopy()}
+            title="Copy promo code LAUNCH50"
+            className="inline-flex items-center gap-1 rounded border border-white/25 bg-white/10 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-white transition hover:bg-white/20"
+          >
+            LAUNCH50
+            <span className="font-sans text-[10px] font-normal text-[#d9d5cd]">
+              {copied ? "Copied ✓" : "Copy"}
+            </span>
+          </button>{" "}
+          at checkout.
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function RootComponent() {
   return (
     <RootDocument>
+      <LaunchBanner />
       <Outlet />
     </RootDocument>
   );
