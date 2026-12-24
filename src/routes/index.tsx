@@ -139,6 +139,11 @@ const DISPUTE_TYPES: { id: DisputeTypeId; name: string; blurb: string }[] = [
     name: "Warranty Claim Denied",
     blurb: "Product failed under warranty and the seller refused to honor it.",
   },
+  {
+    id: "dispute-rebuttal",
+    name: "Denied Dispute / Second-Round Appeal",
+    blurb: "Your bank denied your first claim after the merchant pushed back.",
+  },
 ];
 
 const STEPS = [
@@ -623,6 +628,12 @@ function Home() {
                 className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#16181d] transition hover:border-[#b4522a] hover:text-[#b4522a]"
               >
                 Evidence Strength Checker
+              </Link>
+              <Link
+                to="/dispute-denied-appeal"
+                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#16181d] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+              >
+                Denied Dispute Appeal Decoder
               </Link>
             </div>
           </div>

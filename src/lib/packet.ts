@@ -7,7 +7,8 @@ export type DisputeTypeId =
   | "double-charge"
   | "service-not-rendered"
   | "travel-refund"
-  | "warranty-denial";
+  | "warranty-denial"
+  | "dispute-rebuttal";
 
 export type Rail = "credit" | "debit" | "paypal" | "cashapp" | "venmo";
 
@@ -147,6 +148,19 @@ export const DISPUTE_TYPES: DisputeType[] = [
       "Warranty claim was denied or ignored",
       "Requested repair, replacement, or refund",
       "Seller refused resolution",
+    ],
+  },
+  {
+    id: "dispute-rebuttal",
+    label: "Denied dispute / second-round appeal",
+    blurb: "Your bank denied your first dispute after the merchant pushed back, and you are submitting rebuttal proof.",
+    chips: [
+      "Filed initial billing dispute with bank",
+      "Bank denied dispute based on merchant response",
+      "Reviewed merchant's rebuttal documentation",
+      "Merchant's evidence is incomplete or inaccurate",
+      "Gathered direct counter-evidence",
+      "Submitted formal second-round rebuttal packet",
     ],
   },
 ];
@@ -333,6 +347,15 @@ export function disputeStatement(
       );
       sentences.push(
         "I documented the defect and submitted a timely warranty claim, but the merchant refused to repair, replace, or refund the defective item.",
+      );
+      break;
+    }
+    case "dispute-rebuttal": {
+      sentences.push(
+        `I am submitting this formal rebuttal and request for reconsideration regarding the ${amount} charge from ${merchant} on ${txn || "the date shown on my statement"} to my ${bank} account ending ${last4}.`,
+      );
+      sentences.push(
+        "The merchant's prior representment response does not resolve the underlying billing error, and the attached exhibits directly refute their claim.",
       );
       break;
     }
