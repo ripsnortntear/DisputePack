@@ -592,30 +592,56 @@ function Home() {
         </dl>
       </section>
 
-      {/* Dispute Guides (Internal SEO links) */}
+      {/* Free Tools & Dispute Guides (Internal SEO links) */}
       <section className="border-t border-[#e2ded6] bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-10">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto max-w-5xl px-6 py-10 space-y-6">
+          <div>
+            <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
+              Free consumer tools &amp; guides
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link
+                to="/how-to-dispute-a-credit-card-charge"
+                className="rounded-full border border-[#e0c8bc] bg-[#fbf6f3] px-3.5 py-1.5 text-xs font-semibold text-[#b4522a] transition hover:border-[#b4522a]"
+              >
+                Complete Credit Card Dispute Guide
+              </Link>
+              <Link
+                to="/dispute-deadline-calculator"
+                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#16181d] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+              >
+                FCBA / Reg E Deadline Calculator
+              </Link>
+              <Link
+                to="/chargeback-reason-code-finder"
+                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#16181d] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+              >
+                Chargeback Reason Code Finder
+              </Link>
+              <Link
+                to="/dispute-evidence-checker"
+                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#16181d] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+              >
+                Evidence Strength Checker
+              </Link>
+            </div>
+          </div>
+
+          <div>
             <p className="text-xs font-medium tracking-wide text-[#6b6a66] uppercase">
               Dispute guides by bank &amp; situation
             </p>
-            <Link
-              to="/dispute-deadline-calculator"
-              className="text-xs font-medium text-[#b4522a] underline underline-offset-4 hover:text-[#9c4522]"
-            >
-              Free FCBA / Reg E Deadline Calculator →
-            </Link>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {GUIDE_LIST.map((g) => (
-              <Link
-                key={g.slug}
-                to={`/${g.slug}`}
-                className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#3c3f45] transition hover:border-[#b4522a] hover:text-[#b4522a]"
-              >
-                {g.navLabel}
-              </Link>
-            ))}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {GUIDE_LIST.map((g) => (
+                <Link
+                  key={g.slug}
+                  to={`/${g.slug}`}
+                  className="rounded-full border border-[#e0dcd4] bg-[#fbfaf8] px-3.5 py-1.5 text-xs font-medium text-[#3c3f45] transition hover:border-[#b4522a] hover:text-[#b4522a]"
+                >
+                  {g.navLabel}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

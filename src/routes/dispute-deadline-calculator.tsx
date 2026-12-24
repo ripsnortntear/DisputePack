@@ -92,18 +92,29 @@ function DeadlineCalculator() {
     if (rail === "credit") {
       const fcbaDate = addDaysISO(baseDate, 60);
       const networkDate = addDaysISO(baseDate, 120);
+      const ackDate = addDaysISO(todayISO(), 30);
+      const resolveDate = addDaysISO(todayISO(), 90);
       return {
         rule: "Fair Credit Billing Act (15 U.S.C. §1666 / Reg Z §1026.13)",
         primaryLabel: "60-day FCBA written notice deadline",
         primaryDate: fcbaDate,
         daysLeft: diffDaysFromToday(fcbaDate),
         secondaryNote: `Card network chargeback rules (Visa/Mastercard/Amex) often extend up to 120 days (${formatDate(networkDate)}), but written FCBA notice within 60 days gives you the strongest federal protection.`,
-        bankResponse: "Your card issuer must acknowledge within 30 days and resolve within 2 billing cycles (max 90 days).",
+        bankResponse:
+          "Your card issuer must acknowledge within 30 days and resolve within 2 billing cycles (max 90 days).",
+        milestones: [
+          { label: "Statement date", date: formatDate(baseDate) },
+          { label: "60-day FCBA deadline", date: formatDate(fcbaDate) },
+          { label: "If filed today → bank must acknowledge by", date: formatDate(ackDate) },
+          { label: "If filed today → bank must resolve by (90d)", date: formatDate(resolveDate) },
+        ],
       };
     }
 
     if (rail === "debit") {
       const regEDate = addDaysISO(baseDate, 60);
+      const ackDate = addDaysISO(todayISO(), 14);
+      const resolveDate = addDaysISO(todayISO(), 45);
       return {
         rule: "Electronic Fund Transfer Act (Reg E, 12 C.F.R. §1005.11)",
         primaryLabel: "60-day Regulation E statement deadline",
@@ -113,11 +124,18 @@ function DeadlineCalculator() {
           "For unauthorized debit transfers, reporting within 2 business days of noticing caps liability at $50 (up to $500 if reported within 60 days).",
         bankResponse:
           "Your bank must investigate and resolve within 10 business days (or up to 45 days if provisional credit is issued).",
+        milestones: [
+          { label: "Statement date", date: formatDate(baseDate) },
+          { label: "60-day Reg E deadline", date: formatDate(regEDate) },
+          { label: "If filed today → 10-business-day target", date: formatDate(ackDate) },
+          { label: "Max resolution w/ provisional credit (45d)", date: formatDate(resolveDate) },
+        ],
       };
     }
 
     if (rail === "paypal") {
       const ppDate = addDaysISO(baseDate, 180);
+      const escalateDate = addDaysISO(todayISO(), 20);
       return {
         rule: "PayPal User Agreement & Buyer Protection (FCBA does not apply)",
         primaryLabel: "180-day PayPal Buyer Protection deadline",
@@ -127,6 +145,11 @@ function DeadlineCalculator() {
           "Once opened in the Resolution Center, you must escalate a PayPal dispute to a claim within 20 days if the seller doesn’t resolve it.",
         bankResponse:
           "PayPal reviews under its Buyer Protection rules. If you paid with a credit card through PayPal, you may also have a 60-day FCBA right with your card issuer.",
+        milestones: [
+          { label: "Transaction date", date: formatDate(baseDate) },
+          { label: "180-day PayPal dispute window", date: formatDate(ppDate) },
+          { label: "If opened today → escalate to claim by (20d)", date: formatDate(escalateDate) },
+        ],
       };
     }
 
@@ -139,6 +162,10 @@ function DeadlineCalculator() {
       daysLeft: diffDaysFromToday(walletDate),
       secondaryNote: `Report unauthorized or undelivered ${label} transactions as soon as possible. If funded by a linked credit card, you may also file an FCBA dispute directly with your card issuer.`,
       bankResponse: `${label} reviews claims under its User Agreement timelines (or Reg E if billed to a Cash Card / Venmo Debit Card).`,
+      milestones: [
+        { label: "Transaction date", date: formatDate(baseDate) },
+        { label: `60-day ${label} reporting window`, date: formatDate(walletDate) },
+      ],
     };
   }, [rail, baseDate]);
 
@@ -245,20 +272,43 @@ function DeadlineCalculator() {
                   <p>
                     <strong className="text-[#16181d]">Rule:</strong> {result.rule}
                   </p>
-                  <p>{result.secondaryNote}</p>
-                  <p>{result.bankResponse}</p>
+                  <ul className="space-y-1.5 pt-1">
+                    {result.milestones.map((m) => (
+                      <li key={m.label} className="flex items-center justify-between gap-2">
+                        <span className="text-[#54565c]">{m.label}</span>
+                        <span className="font-mono font-semibold text-[#16181d]">{m.date}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="pt-1">{result.secondaryNote}</p>
                 </div>
               </div>
 
-              <Link
-                to="/build"
-                search={{ rail }}
-                className="mt-5 block rounded-full bg-[#b4522a] px-5 py-3 text-center text-sm font-medium text-white transition hover:bg-[#9c4522]"
-              >
-                {result.daysLeft > 0
-                  ? `Build my dispute PDF before it expires — $9`
-                  : "Build my dispute PDF anyway — $9"}
-              </Link>
+              <div className="mt-5 space-y-2">
+                <Link
+                  to="/build"
+                  search={{ rail }}
+                  className="block rounded-full bg-[#b4522a] px-5 py-3 text-center text-sm font-medium text-white transition hover:bg-[#9c4522]"
+                >
+                  {result.daysLeft > 0
+                    ? `Build my dispute PDF before it expires — $9`
+                    : "Build my dispute PDF anyway — $9"}
+                </Link>
+                <div className="flex justify-center gap-4 pt-1 text-xs">
+                  <Link
+                    to="/chargeback-reason-code-finder"
+                    className="font-medium text-[#54565c] underline underline-offset-4 hover:text-[#16181d]"
+                  >
+                    Find reason code
+                  </Link>
+                  <Link
+                    to="/dispute-evidence-checker"
+                    className="font-medium text-[#54565c] underline underline-offset-4 hover:text-[#16181d]"
+                  >
+                    Score my evidence
+                  </Link>
+                </div>
+              </div>
             </div>
           )}
         </div>
